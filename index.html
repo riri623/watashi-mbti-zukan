@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="description" content="まわりのみんなのMBTIを診断して、登録して、自分だけの図鑑を作るアプリ。相性チェックもできます。">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFF8EC">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#221A14">
@@ -3419,6 +3422,36 @@ function tryShowShared(isRetry){
   /* 消えにくくする対策：永続化をお願いし、localStorage が空で IndexedDB に
      データが残っていれば自動で取り戻す（非同期・終わり次第画面も更新される） */
   try{ requestPersistentStorage(); recoverFromIDBIfNeeded(); }catch(e){}
+})();
+</script>
+<script>
+window.__MBTI_APP_VERSION__='v2026.12.08-2';
+(function(){
+  var KEY='mbti-last-reload-version';
+  function check(){
+    try{
+      var quiz=document.getElementById('view-quiz');
+      if(quiz && quiz.classList.contains('active')) return;
+      fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+        var m=t.match(/__MBTI_APP_VERSION__\s*=\s*'([^']+)'/);
+        if(!m) return;
+        var v=m[1];
+        if(v!==window.__MBTI_APP_VERSION__){
+          var last=sessionStorage.getItem(KEY);
+          if(last===v) return;
+          sessionStorage.setItem(KEY,v);
+          var d=document.createElement('div');
+          d.textContent='✨ 新しいバージョンが届いたよ！';
+          d.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:9999;background:#fff;border:2px solid #333;border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.18)';
+          document.body.appendChild(d);
+          setTimeout(function(){location.replace(location.pathname+'?v='+encodeURIComponent(v));},900);
+        }
+      }).catch(function(){});
+    }catch(e){}
+  }
+  window.addEventListener('load',function(){setTimeout(check,1200);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden) check();});
+  setInterval(check,5*60*1000);
 })();
 </script>
 </body>
