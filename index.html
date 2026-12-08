@@ -2979,6 +2979,7 @@ function renderFriends(){
 /* ========== みんなの分布 ＆ 相性ランキング（選択中グループの範囲で表示） ========== */
 function categoryKeyOf(code){ if(['INTJ','INTP','ENTJ','ENTP'].includes(code))return 'NT'; if(['INFJ','INFP','ENFJ','ENFP'].includes(code))return 'NF'; if(['ISTJ','ISFJ','ESTJ','ESFJ'].includes(code))return 'SJ'; return 'SP'; }
 const CAT_LABELS={NT:'分析家',NF:'外交官',SJ:'番人',SP:'探検家'};
+const ROOM_LABELS={NT:'NT型',NF:'NF型',SJ:'SJ型',SP:'SP型'};
 function setFriendStatsTab(t){ friendStatsTab=t; renderFriends(); }
 function setRankMode(m){ rankMode=m; renderFriends(); }
 function rankCompat(id){ setCompatMode(rankMode); compatWithFriend(id); }
@@ -3154,11 +3155,11 @@ function distHTML(shown){
         }).join('')
       : '<div class="room-empty">まだいません</div>';
     return '<div class="room-zone" style="background:'+ZONE_BG[k]+'">'
-      +'<span class="room-zone-head"><i style="background:'+col+'"></i>'+CAT_LABELS[k]+' '+members.length+'人</span>'
+      +'<span class="room-zone-head"><i style="background:'+col+'"></i>'+ROOM_LABELS[k]+' '+members.length+'人</span>'
       +'<div class="room-people">'+people+'</div></div>';
   }).join('');
   const propBar='<div class="room-prop" aria-hidden="true">'+['NT','NF','SJ','SP'].map(k=> catCounts[k]? '<i style="width:'+(catCounts[k]/total*100)+'%;background:'+GROUPS[k].color+'"></i>':'').join('')+'</div>';
-  const roomHTML='<div class="room-scene" role="group" aria-label="'+statsScopeLabel()+'の分布：'+['NT','NF','SJ','SP'].map(k=>CAT_LABELS[k]+catCounts[k]+'人').join('、')+'">'+propBar+'<div class="room-zones">'+roomZones+'</div></div>'
+  const roomHTML='<div class="room-scene" role="group" aria-label="'+statsScopeLabel()+'の分布：'+['NT','NF','SJ','SP'].map(k=>ROOM_LABELS[k]+catCounts[k]+'人').join('、')+'">'+propBar+'<div class="room-zones">'+roomZones+'</div></div>'
     +'<div style="text-align:center;margin-top:7px;min-height:29px"><span id="roomSpeech" style="display:inline-block;transition:opacity .45s ease" aria-live="off"></span></div>'
     +'<p class="muted" style="margin:2px 0 0;font-size:11.5px;text-align:center">キャラをタップすると、その人の特徴が見られます</p>';
   startRoomSpeech(combined);
@@ -3425,7 +3426,7 @@ function tryShowShared(isRetry){
 })();
 </script>
 <script>
-window.__MBTI_APP_VERSION__='v2026.12.08-2';
+window.__MBTI_APP_VERSION__='v2026.12.08-3';
 (function(){
   var KEY='mbti-last-reload-version';
   function check(){
