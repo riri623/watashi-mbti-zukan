@@ -336,6 +336,12 @@ label{font-weight:900;font-size:13.5px;color:var(--ink);font-family:"Zen Maru Go
 .diag-choice b{font-size:17.5px;line-height:1.25;display:block}
 .diag-choice small{font-size:12.5px;font-weight:700;line-height:1.5;display:block;margin-top:2px;opacity:.92}
 .diag-choice .dc-arrow{margin-left:auto;flex-shrink:0;background:#fff;border:2px solid #3A2A20;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px}
+/* 診断選択モーダル下の小さな手入力導線：タイプが分かっている人向けに控えめに置く */
+.diag-manual{margin-top:12px;padding-top:10px;border-top:1.5px dashed var(--line)}
+.diag-manual p{margin:0;font-size:11.5px;font-weight:800;color:var(--sub);line-height:1.5}
+.diag-manual-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.diag-manual-btn{border:1.5px solid var(--line);background:var(--bg);color:var(--ink2);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:900;cursor:pointer;min-height:36px;font-family:"Zen Maru Gothic",sans-serif;line-height:1.4;box-shadow:0 2px 0 var(--line-soft)}
+.diag-manual-btn:active{transform:translateY(1px);box-shadow:none}
 @media(prefers-color-scheme:dark){.diag-choice .dc-arrow{background:var(--card);border-color:var(--line)}}
 .kicker{font-size:11px;letter-spacing:.14em;font-weight:900;color:var(--accent);text-transform:uppercase}
 .muted{color:var(--sub);font-size:13.5px;line-height:1.6}
@@ -691,6 +697,13 @@ summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:
         <span><b>みんなの診断</b><small>家族・友達・恋人に答えてもらうよ<br>名前を入れて診断すると「みんな」に自動登録されます</small></span>
         <span class="dc-arrow" style="color:#0A7A6B" aria-hidden="true">›</span>
       </button>
+    </div>
+    <div class="diag-manual">
+      <p>タイプがもう分かっている人は、診断なしで手入力もできるよ</p>
+      <div class="diag-manual-row">
+        <button type="button" class="diag-manual-btn" onclick="chooseMyManual()">✏️ わたしを手入力</button>
+        <button type="button" class="diag-manual-btn" onclick="chooseFriendManual()">✏️ みんなを手入力</button>
+      </div>
     </div>
     <button type="button" id="diagChooserCancelBtn" class="btn btn-ghost" style="width:100%;min-height:48px;margin-top:12px" onclick="closeDiagChooser()">やめる（もどる）</button>
   </div>
@@ -1822,6 +1835,9 @@ function openDiagChooser(){
 function closeDiagChooser(){ const ov=document.getElementById('diagChooserOverlay'); if(ov) ov.classList.add('hidden'); }
 function chooseMyDiagnosis(){ closeDiagChooser(); startQuiz(); }
 function chooseFriendDiagnosis(){ closeDiagChooser(); openFriendQuiz('home'); }
+/* 手入力導線：わたしは自分の手入力画面へ、みんなは「みんな」画面を開いて手入力フォームを出した状態にする */
+function chooseMyManual(){ closeDiagChooser(); showView('manual'); }
+function chooseFriendManual(){ closeDiagChooser(); showView('friends'); toggleFriendForm(true); }
 function fqBack(){ showView(fqReturnTo==='home'?'home':'friends'); }
 
 function startQuiz(){ answers=new Array(QUESTIONS.length).fill(null); cur=0; quizLimit=BASE_Q_COUNT; quizExtended=false; extendMode=false; extendBase=null; justUpgraded=false; pendingSave=null; resultPending=false; resultDeclined=false; friendQuizName=null; friendQuizBirthday=''; friendResultNote=null; pendingFriendReg=null; showView('quiz'); renderQ(); }
