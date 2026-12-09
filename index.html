@@ -753,13 +753,7 @@ summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:
     <div id="talkThemeWrap" style="margin-top:9px"></div>
     <div id="talkChatWrap" style="margin-top:12px"></div>
     <div style="display:grid;gap:8px;margin-top:14px">
-      <button class="btn btn-teal" style="min-height:48px" onclick="talkNextTheme()">📖 次のテーマを見る</button>
       <button class="btn btn-ghost" onclick="showView('home')">トップへもどる</button>
-    </div>
-    <div class="past-wrap">
-      <h3>📚 過去のテーマ</h3>
-      <p>これまでのテーマはここにまとめてあるよ。タップすると、そのテーマの全員の意見が見れるよ。</p>
-      <div id="talkPastWrap" class="past-grid"></div>
     </div>
   </section>
 
@@ -2486,28 +2480,13 @@ function talkShufflePair(){
   const shuffled=cands.slice().sort(function(){ return r()-0.5; });
   const n=2+Math.floor(r()*2); talkSel=shuffled.slice(0,n).map(function(c){ return c.key; }); renderTalk();
 }
-function talkNextTheme(){ talkThemeOffset=(talkThemeOffset+1)%TALK_THEMES.length; renderTalkTheme(); renderTalkChat(); renderTalkPast(); window.scrollTo({top:0,behavior:'smooth'}); }
-/* 過去のテーマ一覧から選んだテーマを表示する（idx は TALK_THEMES の位置） */
-function talkShowTheme(idx){
-  talkThemeOffset=idx-(talkDayOfYear()-1);
-  renderTalkTheme(); renderTalkChat(); renderTalkPast();
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-/* 過去のテーマは、画面が長くならないよう小さなカードにまとめて一覧表示する。
-   今日のテーマには「今日」マーク、今見ているテーマは枠で分かるようにする。 */
-function renderTalkPast(){
-  const w=document.getElementById('talkPastWrap'); if(!w) return;
-  const cur=talkThemeToday();
-  let h='';
-  TALK_THEMES.forEach(function(th,i){
-    const isTodayTheme=((talkDayOfYear()-1)%TALK_THEMES.length+TALK_THEMES.length)%TALK_THEMES.length===i;
-    const isNow=cur.no===i+1;
-    h+='<button type="button" class="past-item'+(isNow?' is-now':'')+'" onclick="talkShowTheme('+i+')"><span class="pt-no">'+(i+1)+'</span><span class="pt-title">'+escapeHtml(th.t)+'</span>'+(isTodayTheme?'<span class="pt-today">今日</span>':'')+'</button>';
-  });
-  w.innerHTML=h;
-}
+/* 過去のテーマは見せない：表示は今日のテーマだけに固定する */
+function talkNextTheme(){ talkThemeOffset=0; renderTalkTheme(); renderTalkChat(); window.scrollTo({top:0,behavior:'smooth'}); }
+function talkShowTheme(idx){ talkThemeOffset=0; renderTalkTheme(); renderTalkChat(); window.scrollTo({top:0,behavior:'smooth'}); }
+function renderTalkPast(){}
 function renderTalk(){
-  renderTalkTheme(); renderTalkChat(); renderTalkPast();
+  talkThemeOffset=0;
+  renderTalkTheme(); renderTalkChat();
 }
 function renderTalkTheme(){
   const w=document.getElementById('talkThemeWrap'); if(!w) return; const now=new Date();
@@ -4301,7 +4280,7 @@ function tryShowShared(isRetry){
    サーバーにある版番号と今開いている版番号を見比べ、違っていたらキャッシュを使わずに
    読み直す。ホーム画面のアイコンから開き直すだけで最新版に切り替わるようになる。
    ※更新のたびに下の版番号を新しいものに書き換えること（これが更新検知の目印） */
-window.__MBTI_APP_VERSION__='v2026.12.09-2';
+window.__MBTI_APP_VERSION__='v2026.12.09-3';
 (function(){
   var VERSION=window.__MBTI_APP_VERSION__;
   if(!VERSION || !window.fetch) return;
