@@ -17,9 +17,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23E6F4EE'/><circle cx='50' cy='15' r='10' fill='%23A65A1F'/><circle cx='50' cy='56' r='30' fill='%23FFDFC4'/><path d='M20 56 Q18 24 50 23 Q82 24 80 56 Q76 33 50 32 Q24 33 20 56Z' fill='%23A65A1F'/><path d='M31 50 Q39 44 46 50 M54 50 Q61 44 69 50' stroke='%23A65A1F' stroke-width='3.4' fill='none' stroke-linecap='round'/><circle cx='39' cy='57' r='3.6' fill='%2326221F'/><circle cx='61' cy='57' r='3.6' fill='%2326221F'/><circle cx='40.3' cy='55.6' r='1.3' fill='%23fff'/><circle cx='62.3' cy='55.6' r='1.3' fill='%23fff'/><ellipse cx='28' cy='66' rx='5.4' ry='3.1' fill='%23FFB3A0' opacity='.65'/><ellipse cx='72' cy='66' rx='5.4' ry='3.1' fill='%23FFB3A0' opacity='.65'/><path d='M36 65 Q50 80 64 65 Q50 71.5 36 65Z' fill='%238A4B2A'/><rect x='41' y='66' width='18' height='4.4' rx='2.2' fill='%23fff'/><path d='M85 8 l1.9 4.2 4.2 1.9 -4.2 1.9 -1.9 4.2 -1.9 -4.2 -4.2 -1.9 4.2 -1.9Z' fill='%23FFC93C'/></svg>">
-<link rel="icon" type="image/png" sizes="192x192" href="icon.svg">
-<link rel="icon" type="image/png" sizes="512x512" href="icon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>わたしのMBTI図鑑</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -4301,7 +4301,7 @@ function tryShowShared(isRetry){
    サーバーにある版番号と今開いている版番号を見比べ、違っていたらキャッシュを使わずに
    読み直す。ホーム画面のアイコンから開き直すだけで最新版に切り替わるようになる。
    ※更新のたびに下の版番号を新しいものに書き換えること（これが更新検知の目印） */
-window.__MBTI_APP_VERSION__='v2026.12.09-1';
+window.__MBTI_APP_VERSION__='v2026.12.09-2';
 (function(){
   var VERSION=window.__MBTI_APP_VERSION__;
   if(!VERSION || !window.fetch) return;
