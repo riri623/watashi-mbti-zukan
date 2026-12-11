@@ -54,7 +54,13 @@ a{color:inherit}
 @media(prefers-color-scheme:dark){.top-note{color:#FFD88A}.logo{background:var(--card);border-color:var(--line);box-shadow:2px 3px 0 rgba(0,0,0,.5)}}
 @media(max-width:520px){.top-note{display:none}}
 .tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:7px 16px 9px;max-width:880px;margin:0 auto;background:transparent}
-.tab{white-space:nowrap;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:7px 6px;font-weight:900;font-size:13px;cursor:pointer;min-height:42px;box-shadow:0 3px 0 var(--line);transition:transform .12s,background .12s}
+.tab{white-space:nowrap;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:7px 6px;font-weight:900;font-size:13px;cursor:pointer;min-height:42px;box-shadow:0 3px 0 var(--line);transition:transform .12s,background .12s;display:flex;align-items:center;justify-content:center;gap:5px;position:relative}
+.tab-guide{padding:3px 4px;gap:5px}
+.tab-face{width:27px;height:27px;border-radius:50%;overflow:hidden;flex-shrink:0;line-height:0;border:1.5px solid rgba(58,42,32,.25);background:#fff}
+.tab-face svg{display:block;width:100%!important;height:100%!important;max-width:none}
+.tab-guide-label{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.tab-guide-label small{font-size:9px;font-weight:900;opacity:.72;letter-spacing:.04em}
+.tab-new{position:absolute;top:-8px;right:3px;z-index:2;background:#FF2E63;color:#fff;border:1.5px solid #3A2A20;border-radius:999px;padding:1px 6px;font-size:9px;font-weight:900;letter-spacing:.06em;line-height:1.35;box-shadow:1.5px 2px 0 #3A2A20;transform:rotate(6deg)}
 .tab[data-view="guide"],.tab[data-view="compat"],.tab[data-view="types"]{grid-column:span 2}
 .tab[data-view="watashi"],.tab[data-view="friends"]{grid-column:span 3}
 .tab:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
@@ -530,11 +536,11 @@ summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:
 <div class="topbar">
   <div class="topbar-in"><div class="logo">わたしの<span>MBTI</span>図鑑</div><div class="top-note">家族・友達・恋人・職場のみんなで</div></div>
   <nav class="tabs" aria-label="メニュー">
-    <button class="tab" data-view="guide">📕 取説</button>
-    <button class="tab" data-view="compat">💞 相性</button>
-    <button class="tab" data-view="types">📖 図鑑</button>
     <button class="tab" data-view="watashi">👑 わたし</button>
     <button class="tab" data-view="friends">📝 みんな</button>
+    <button class="tab tab-guide" data-view="guide" aria-label="トリセツ（9場面）"><span class="tab-face" id="guideTabFace" aria-hidden="true"></span><span class="tab-guide-label">トリセツ<small>9場面</small></span><span class="tab-new hidden" id="guideNewBadge" aria-hidden="true">NEW</span></button>
+    <button class="tab" data-view="compat">💞 相性</button>
+    <button class="tab" data-view="types">📖 図鑑</button>
   </nav>
 </div>
 
@@ -814,7 +820,7 @@ summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:
 
   <!-- GUIDE（取扱説明書：場面×タイプで「どう対応するか」が分かる実用ページ） -->
   <section id="view-guide" class="hidden" style="padding-top:11px">
-    <h2 style="margin:0 0 2px;font-size:23px;text-align:center">📕 取扱説明書</h2>
+    <h2 style="margin:0 0 2px;font-size:23px;text-align:center">トリセツ</h2>
     <p style="margin:0 0 9px;text-align:center;font-weight:900;font-size:14px">相手のタイプを選んでね</p>
     <div class="guide-types" id="guideTypes"></div>
     <div id="guidePersonBar"></div>
@@ -1327,11 +1333,13 @@ let friendResultNote=null; // 代理診断で登録した直後だけ結果画�
 let pendingFriendReg=null; // 登録待ちの代理診断結果 {name, code, at, perc, total, dupType, dupAt}：同名が登録済みのとき、上書き確認が終わるまで保持する
 
 /* ========== 消えにくくする保存（永続化リクエスト＋IndexedDBミラー＋保存検証） ==========
-   保存先のキーは従来どおり localStorage の3キー。加えて同じ内容を IndexedDB にも
+   保存先のキーは従来どおり localStorage の3キー（自分の結果・みんな・グループ）に、
+   トリセツを開いた記録用のキーを1つ加えた4キー。加えて同じ内容を IndexedDB にも
    ミラー保存しておき、起動時に localStorage 側が空でも IndexedDB に残っていれば
    自動で復旧する。保存は「書き込み→読み戻して一致を確認」まで行い、失敗したら
-   成功扱いにせず知らせる。バックアップ形式・キー名は変更しない。 */
-var DURABLE_KEYS=['wakariyasui-mbti-myresult-v1','wakariyasui-mbti-friends-v1','wakariyasui-mbti-group-defs-v1'];
+   成功扱いにせず知らせる。既存3キーの名前とバックアップ形式は変更しない
+   （トリセツを開いた記録はバックアップに含めない）。 */
+var DURABLE_KEYS=['wakariyasui-mbti-myresult-v1','wakariyasui-mbti-friends-v1','wakariyasui-mbti-group-defs-v1','wakariyasui-mbti-guide-seen-v1'];
 var IDB_DB_NAME='wakariyasui-mbti-idb-v1';
 var IDB_STORE_NAME='kv';
 function requestPersistentStorage(){
@@ -1435,6 +1443,7 @@ function recoverFromIDBIfNeeded(){
   chain.then(function(){
     if(!restored) return;
     try{ FRIEND_GROUPS=loadGroupDefs(); }catch(e){}
+    try{ if(typeof refreshGuideNewBadge==='function') refreshGuideNewBadge(); }catch(e){}
     try{ restoreMyResult(); }catch(e){}
     try{ renderMySavedCard(); }catch(e){}
     try{ refreshBackupExport(); }catch(e){}
@@ -2604,6 +2613,35 @@ function renderTalkHomePreview(){
     const tx=document.getElementById('talkHomeText'); if(tx){ tx.innerHTML='今日のテーマに、全16タイプがそれぞれ意見を言うよ<br>全員の答えを一覧で見れる♪<br>テーマ：'+escapeHtml(th.data.t); }
   }catch(e){}
 }
+function renderGuideTabFace(){
+  var el=document.getElementById('guideTabFace'); if(!el) return;
+  var code='ENFP';
+  try{ var fs=loadFriends(); if(fs && fs.length && TYPES[fs[0].type]) code=fs[0].type; }catch(e){}
+  el.innerHTML=avatarSVG(code,27).replace('viewBox="0 0 200 300"','viewBox="52 12 96 96"').replace(/height="\d+"/,'height="27"');
+}
+/* トリセツのNEWバッジ：その端末でトリセツページを1回開いたら記録を保存し、
+   以降は表示しない。まだ開いていない端末では時間がたっても残る。
+   記録は既存キーと衝突しない専用キーに保存し、バックアップには含めない。 */
+var GUIDE_SEEN_KEY='wakariyasui-mbti-guide-seen-v1';
+var guideSeenMem=false;
+function guideSeen(){
+  if(guideSeenMem) return true;
+  try{ return localStorage.getItem(GUIDE_SEEN_KEY)==='1'; }catch(e){ return false; }
+}
+function refreshGuideNewBadge(){
+  var b=document.getElementById('guideNewBadge'); if(!b) return;
+  b.classList.toggle('hidden', guideSeen());
+}
+function markGuideSeen(){
+  guideSeenMem=true;
+  try{
+    if(localStorage.getItem(GUIDE_SEEN_KEY)!=='1'){
+      localStorage.setItem(GUIDE_SEEN_KEY,'1');
+      if(localStorage.getItem(GUIDE_SEEN_KEY)==='1') mirrorToIDB(GUIDE_SEEN_KEY,'1');
+    }
+  }catch(e){}
+  refreshGuideNewBadge();
+}
 function showView(name){
   ['home','watashi','quiz','midchoice','result','manual','compat','friends','friendquiz','types','detail','shared','talk','guide'].forEach(v=>{
     const el=document.getElementById('view-'+v); if(el) el.classList.toggle('hidden', v!==name);
@@ -2619,7 +2657,8 @@ function showView(name){
   if(name==='friends'){ if(!editingId) setFriendFormOpen(false); renderFriends(); }
   if(name==='types'){ renderZukan(); renderAllTypes(); }
   if(name==='talk'){ renderTalk(); }
-  if(name==='guide'){ renderGuide(); }
+  if(name==='guide'){ markGuideSeen(); renderGuide(); }
+  try{ renderGuideTabFace(); refreshGuideNewBadge(); }catch(e){}
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   // 上部タブの「TOP」はトップ画面（home）へ戻るだけ。
@@ -3140,7 +3179,7 @@ function renderResult(code,at,perc,isMine,dateIso,total){
   +'<div class="info-block"><h3>弱み・気をつける点</h3><ul class="clean">'+(DETAILS[code]?DETAILS[code].weak.map(x=>'<li>'+x+'</li>').join(''):'')+'</ul></div>'
   +'<div class="info-block"><h3>日常・仕事・学校では</h3><p>'+dailyLife(code)+'</p></div>'
   +'<div class="info-block"><h3>家族・友達・恋人とは</h3><p>'+dailyRelation(code)+'</p></div>'
-  +'<div class="info-block"><h3>このタイプの取扱説明書</h3><p>'+(DETAILS[code]?DETAILS[code].interact:'')+'</p></div>'
+  +'<div class="info-block"><h3>このタイプのトリセツ</h3><p>'+(DETAILS[code]?DETAILS[code].interact:'')+'</p></div>'
   +compatExtremesHTML(code)
   +'<p class="muted" style="font-size:12px;margin:2px 0 0">※ この診断は公式のMBTI®検査そのものではなく、考え方を基にした簡易診断です。結果は目安としてお楽しみください。</p>'
   +'</div></div>'
@@ -3442,9 +3481,9 @@ function openTypeDetail(code,from,friendId){
   +'<div class="info-block"><h3 style="color:'+g.color+'">弱み・気をつける点</h3><ul class="clean">'+d.weak.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'
   +'<div class="info-block"><h3 style="color:'+g.color+'">日常・仕事・学校では</h3><p>'+dailyLife(code)+'</p></div>'
   +'<div class="info-block"><h3 style="color:'+g.color+'">家族・友達・恋人とは</h3><p>'+dailyRelation(code)+'</p></div>'
-  +'<div class="info-block"><h3 style="color:'+g.color+'">このタイプの取扱説明書</h3><p>'+d.interact+'</p></div>'
+  +'<div class="info-block"><h3 style="color:'+g.color+'">このタイプのトリセツ</h3><p>'+d.interact+'</p></div>'
   +compatExtremesHTML(code)
-  +'<div style="display:grid;gap:7px;margin-top:13px"><button class="btn" style="background:#FFF3B0;color:#5C4300;border:2px solid #3A2A20;box-shadow:0 3px 0 #3A2A20" onclick="openGuide(window._detailCode||\''+code+'\')">📕 場面別の取扱説明書を見る →</button><button class="btn btn-primary" style="background:'+g.color+';box-shadow:none" onclick="detailToCompat()">'+(friend?'自分との相性を見る':'このタイプとの相性を見る')+' →</button><button class="btn" style="background:#FFF0F3;color:#9E1B3F;border:1.5px solid #F3B8C6" onclick="setCompatMode(\'love\');detailToCompat()">恋愛の相性を見る →</button>'
+  +'<div style="display:grid;gap:7px;margin-top:13px"><button class="btn" style="background:#FFF3B0;color:#5C4300;border:2px solid #3A2A20;box-shadow:0 3px 0 #3A2A20" onclick="openGuide(window._detailCode||\''+code+'\')">場面別のトリセツを見る →</button><button class="btn btn-primary" style="background:'+g.color+';box-shadow:none" onclick="detailToCompat()">'+(friend?'自分との相性を見る':'このタイプとの相性を見る')+' →</button><button class="btn" style="background:#FFF0F3;color:#9E1B3F;border:1.5px solid #F3B8C6" onclick="setCompatMode(\'love\');detailToCompat()">恋愛の相性を見る →</button>'
   +'<button class="btn btn-ghost" onclick="historyDetailBack()">← もどる</button></div>'
   +(friend? friendDetailActionsHTML(friend) : '')
   +'<p class="muted" style="font-size:12px;margin-top:12px">※ タイプ説明は簡易診断に基づく目安です。その人らしさの一部としてお楽しみください。</p>'
@@ -4398,13 +4437,13 @@ function renderGuide(){
   tg.innerHTML=ORDER.map(function(code){
     const t=TYPES[code]; const g=groupOf(code); const names=guideNamesFor(code);
     const reg=names.length?'<span class="gt-reg">'+escapeHtml(names.slice(0,2).join('・'))+(names.length>2?' 他':'')+'</span>':'';
-    return '<button type="button" class="guide-type'+(guideType===code?' on':'')+'" style="color:'+g.color+'" onclick="setGuideType(\''+code+'\')" aria-label="'+code+' '+t.name+'の取扱説明書を見る"><span style="display:block;line-height:0">'+avatarSVG(code,30)+'</span><b>'+code+'</b><span class="gt-name">'+t.name+'</span>'+reg+'</button>';
+    return '<button type="button" class="guide-type'+(guideType===code?' on':'')+'" style="color:'+g.color+'" onclick="setGuideType(\''+code+'\')" aria-label="'+code+' '+t.name+'のトリセツを見る"><span style="display:block;line-height:0">'+avatarSVG(code,30)+'</span><b>'+code+'</b><span class="gt-name">'+t.name+'</span>'+reg+'</button>';
   }).join('');
   const pb=document.getElementById('guidePersonBar');
   const arrow=document.getElementById('guideArrowNote');
   const othersHead=document.getElementById('guideOthersHead');
   if(!guideType || !TYPES[guideType]){
-    if(pb) pb.innerHTML='<div class="guide-empty"><b>👆 相手はだれ？</b><span>上の16タイプから、相手のタイプを選んでね。選ぶと、その人との場面の取説が出るよ</span></div>';
+    if(pb) pb.innerHTML='<div class="guide-empty"><b>👆 相手はだれ？</b><span>上の16タイプから、相手のタイプを選んでね。選ぶと、その人との場面のトリセツが出るよ</span></div>';
     if(arrow) arrow.classList.add('hidden');
     sc.classList.add('hidden'); sc.innerHTML='';
     document.getElementById('guideResult').innerHTML='';
@@ -4572,6 +4611,7 @@ function tryShowShared(isRetry){
     var a3=document.getElementById('acFace3'); if(a3) a3.innerHTML=avatarSVG('ISFJ',50);
   }catch(e){}
   try{ renderTalkHomePreview(); }catch(e){}
+  try{ renderGuideTabFace(); refreshGuideNewBadge(); }catch(e){}
   renderFriendTypeGrid();
   try{ fillBirthdaySelects('fBirthMonth','fBirthDay',''); fillBirthdaySelects('fqBirthMonth','fqBirthDay',''); }catch(e){}
   try{ restoreMyResult(); }catch(e){}
@@ -4586,7 +4626,7 @@ function tryShowShared(isRetry){
    サーバーにある版番号と今開いている版番号を見比べ、違っていたらキャッシュを使わずに
    読み直す。ホーム画面のアイコンから開き直すだけで最新版に切り替わるようになる。
    ※更新のたびに下の版番号を新しいものに書き換えること（これが更新検知の目印） */
-window.__MBTI_APP_VERSION__='v2026.12.11-1';
+window.__MBTI_APP_VERSION__='v2026.12.11-2';
 (function(){
   var VERSION=window.__MBTI_APP_VERSION__;
   if(!VERSION || !window.fetch) return;
